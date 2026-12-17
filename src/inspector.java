@@ -1,3 +1,4 @@
+import java.io.FileWriter;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -17,6 +18,13 @@ public class inspector {
 
             // solicito la url al usuario
             System.out.print("Introduce una URL: ");
+
+            // compruebo que el usuario haya introducido una linea
+            if (!teclado.hasNextLine()) {
+                System.out.println("No se ha introducido ninguna URL");
+                return;
+            }
+
             String url = teclado.nextLine();
 
             // creo el cliente http con un limite de conexion de 4 segundos
@@ -58,8 +66,36 @@ public class inspector {
                 System.out.println("Significado: Otro codigo de estado");
             }
 
+            // guardo el cuerpo de la respuesta
+            String cuerpo = respuesta.body();
+
+            // muestro el numero de caracteres del cuerpo
+            System.out.println("Numero de caracteres: " + cuerpo.length());
+
+            // compruebo si el codigo de estado es exactamente 200
+            if (codigo == 200) {
+
+                // creo el fichero y guardo el contenido recibido
+                try (FileWriter fichero = new FileWriter("pagina.html")) {
+
+                    fichero.write(cuerpo);
+
+                } catch (IOException e) {
+                    System.out.println("Error al guardar el fichero: " + e.getMessage());
+                    return;
+                }
+
+                // confirmo que el fichero se ha guardado correctamente
+                System.out.println("HTML guardado en pagina.html");
+
+            } else {
+
+                // no guardo el contenido si el codigo es distinto de 200
+                System.out.println("No se ha guardado el HTML");
+            }
+
         } catch (IllegalArgumentException e) {
-            System.out.println("URL incorrecta");
+            System.out.println("URL incorrecta. Comprueba que incluya http:// o https://");
 
         } catch (HttpTimeoutException e) {
             System.out.println("El servidor tarda demasiado en responder");
