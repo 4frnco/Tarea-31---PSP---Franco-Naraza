@@ -35,8 +35,28 @@ public class inspector {
             HttpResponse<String> respuesta = cliente.send(peticion,
                     HttpResponse.BodyHandlers.ofString());
 
+            // guardo el codigo de estado
+            int codigo = respuesta.statusCode();
+
             // muestro el codigo de estado
-            System.out.println("Codigo de estado: " + respuesta.statusCode());
+            System.out.println("Codigo de estado: " + codigo);
+
+            // compruebo a que rango pertenece el codigo
+            if (codigo >= 200 && codigo < 300) {
+                System.out.println("Significado: Éxito");
+
+            } else if (codigo >= 300 && codigo < 400) {
+                System.out.println("Significado: Redirección");
+
+            } else if (codigo >= 400 && codigo < 500) {
+                System.out.println("Significado: Error del cliente");
+
+            } else if (codigo >= 500 && codigo < 600) {
+                System.out.println("Significado: Error del servidor");
+
+            } else {
+                System.out.println("Significado: Otro codigo de estado");
+            }
 
         } catch (IllegalArgumentException e) {
             System.out.println("URL incorrecta");
